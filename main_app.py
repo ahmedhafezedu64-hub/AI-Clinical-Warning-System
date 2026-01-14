@@ -6,11 +6,8 @@ from sklearn.ensemble import RandomForestClassifier
 
 st.set_page_config(page_title="AI Clinical Assistant", layout="wide")
 
-# --- الجزء بتاع الـ AI (Training Phase) ---
 @st.cache_resource
 def train_ai_model():
-    # بنجمع عينات من الملفات اللي إنت رفعتها عشان نعلم الموديل
-    # الموديل هنا "بيذاكر" الفرق بين الحالات
     files = ['100.csv', '101.csv', '232.csv', '233.csv', '234.csv']
     X_train = []
     y_train = []
@@ -18,18 +15,13 @@ def train_ai_model():
     for f in files:
         try:
             temp_df = pd.read_csv(f)
-            # استخراج "المميزات" (Features) اللي الـ AI بيبص عليها
             sig = temp_df.iloc[:2000, 1].values
             features = [np.mean(sig), np.std(sig), np.max(sig), np.min(sig), np.std(np.diff(sig))]
             X_train.append(features)
-            
-            # بنحط "ليبل" (Label) للموديل: 100 و 101 سليم (0)، والباقي تعبان (1)
             label = 0 if f in ['100.csv', '101.csv'] else 1
             y_train.append(label)
         except:
             continue
-            
-    # بناء الموديل (الذكاء الاصطناعي)
     clf = RandomForestClassifier(n_estimators=100, random_state=42)
     clf.fit(X_train, y_train)
     return clf
