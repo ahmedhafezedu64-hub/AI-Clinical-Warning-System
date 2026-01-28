@@ -26,7 +26,7 @@ def train_ai_model():
     clf.fit(X_train, y_train)
     return clf
 
-# نده الموديل اللي اتدرب
+
 ai_brain = train_ai_model()
 
 st.title("🏥 Smart AI Early Warning System")
@@ -38,15 +38,14 @@ if uploaded_file:
     df = pd.read_csv(uploaded_file)
     column_name = 'MLII' if 'MLII' in df.columns else df.columns[1]
     signal = df[column_name].values[:2000]
-    
-    # استخراج مميزات الملف الجديد اللي إنت رفعته
+
     current_features = [np.mean(signal), np.std(signal), np.max(signal), np.min(signal), np.std(np.diff(signal))]
     
-    # الـ AI بياخد قراره دلوقتي (Inference)
+    
     prediction = ai_brain.predict([current_features])[0]
     confidence = ai_brain.predict_proba([current_features]).max() * 100
 
-    # عرض الرسمة
+
     st.subheader(f"📊 Analyzing Signal: {uploaded_file.name}")
     fig, ax = plt.subplots(figsize=(10, 3))
     ax.plot(signal, color='#1f77b4')
